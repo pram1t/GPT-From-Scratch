@@ -32,13 +32,14 @@ class GPT(nn.Module):
     # if targets : this is wrong as a python tensor can't be evaluated as a single boolean
     loss = None
     if targets is not None:
-        lm_flat = lm_output.view(B*T, vocab_size)
+        lm_flat = lm_output.reshape(B*T, vocab_size)
         targets_flat = targets.view(B*T)
         loss = self.loss_fn(lm_flat, targets_flat)
     return lm_output, loss
 
 
 if __name__ == "__main__":
+
 
     # Model configuration
     block_size = 1024
@@ -57,7 +58,10 @@ if __name__ == "__main__":
         dropout=dropout,
         n_block=n_block
     )
+    from training.optimizer import Vanilla_SGD
 
+    optimize = Vanilla_SGD(model.parameters(), learning_rate=0.001)
+    
     # Create dummy input and target token IDs
     x = torch.randint(0, vocab_size, (2, 10))
     targets = torch.randint(0, vocab_size, (2, 10))
@@ -69,14 +73,20 @@ if __name__ == "__main__":
     print("Logits shape:", logits.shape)
     assert logits.shape == (2, 10, vocab_size)
 
+    before = next(model.parameters()).detach().clone()
+    
     # 2. Check loss is scalar
     print("Loss:", loss.item())
     print("Loss shape:", loss.shape)
     assert loss.shape == torch.Size([])
 
     # 3. Backpropagation
-    model.zero_grad()
+    optimize.zero_grad()
     loss.backward()
+    optimize.step()
+
+    after = next(model.parameters()).detach()
+    print("optimizer testing: ", torch.equal(before, after))
 
     # Check whether model parameters received gradients
     params_with_grad = 0
