@@ -32,3 +32,10 @@ if __name__ == '__main__':
     stride = 2
     dataset = DataSet(tokens, block_size, stride)
     print(len(dataset))
+    from torch.utils.data import DataLoader
+    dataloader = DataLoader(dataset, batch_size=4, shuffle=True)
+    for x,y in dataloader:
+        print(x,y)
+        print(x.shape,y.shape)
+    """Why does this loop work? Your Dataset returns (input, target), and DataLoader groups those pairs into batches. 
+    Python unpacks each batch into x and y."""
