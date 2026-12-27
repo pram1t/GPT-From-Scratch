@@ -12,9 +12,17 @@ training:
   #grad_clip: 1.0
 
   #precision: bf16
-  max_iteration: 5000
+  #max_iteration: 5000
   eval_iteration: 200
   eval_interval: 500
   #save_interval: 1000
 
   seed: 1337
+
+data:
+  dataset_name: "HuggingFaceFW/fineweb-edu"
+  dataset_config: "sample-10BT"
+  split: "train"
+  streaming: true
+  max_documents: 1
+  validation_ratio: 0.05
